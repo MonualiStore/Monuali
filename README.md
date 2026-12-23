@@ -1,6 +1,8 @@
 # Monuali
 
-Monuali is a Flask/SQLite multi-vendor marketplace starter. Customers can browse, search, place Cash on Delivery (COD) orders, and track their order status. Sellers can apply, submit products for approval, and view orders containing their products. The admin can approve sellers and listings, update order status, and configure the commission rate.
+Monuali - Multi-Vendor Online Shopping Marketplace. Customers can browse products and place Cash on Delivery orders. Sellers can manage products and stock. Admin can approve sellers and manage orders and commissions.
+
+This Flask/SQLite multi-vendor marketplace lets customers browse, search, place Cash on Delivery (COD) orders, and track their order status. Sellers can apply, submit products for approval, and view orders containing their products. The admin can approve sellers and listings, update order status, and configure the commission rate.
 
 ## Run locally
 
