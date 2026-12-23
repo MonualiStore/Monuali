@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1>Admin dashboard</h1>
+<div class="stats">
+  <div class="stat"><span>Recorded sales</span><strong>{{ sales_cents|money }}</strong></div>
+  <div class="stat"><span>Commission earned*</span><strong>{{ commission_cents|money }}</strong></div>
+  <div class="stat"><span>Commission rate</span><strong>{{ "%.2f"|format(commission_bps / 100) }}%</strong></div>
+</div>
+<p class="muted">*Commission is calculated on orders and is a record only; COD collection and seller payouts are handled outside the app.</p>
+<section class="panel">
+  <h2>Marketplace commission</h2>
+  <form class="form-row compact-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="set_commission">
+    <label>Commission percentage<input type="number" name="commission" min="0" max="50" step="0.01" value="{{ '%.2f'|format(commission_bps / 100) }}" required></label>
+    <button>Save rate</button>
+  </form>
+</section>
+<div class="dashboard-grid top-gap">
+  <section><h2>Seller applications</h2>
+    {% for seller in pending_sellers %}<article class="panel"><h3>{{ seller.name }}</h3><p>{{ seller.email }}</p><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve_seller"><input type="hidden" name="id" value="{{ seller.id }}"><button>Approve seller</button></form></article>
+    {% else %}<p class="muted">No pending sellers.</p>{% endfor %}
+  </section>
+  <section><h2>Products awaiting approval</h2>
+    {% for product in pending_products %}<article class="panel"><h3>{{ product.name }}</h3><p>{{ product.category }} · {{ product.price_cents|money }} · {{ product.stock }} stock</p><p class="muted">Seller: {{ product.seller_name }}</p><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve_product"><input type="hidden" name="id" value="{{ product.id }}"><button>Approve product</button></form></article>
+    {% else %}<p class="muted">No pending products.</p>{% endfor %}
+  </section>
+</div>
+<section class="orders-section"><h2>Recent orders</h2>
+  {% if orders %}<div class="stack">{% for order in orders %}
+    <article class="panel">
+      <div class="section-heading"><h3>Order #{{ order.id }} · {{ order.total_cents|money }}</h3><span>{{ order.created_at }}</span></div>
+      <p class="muted">Customer: {{ order.buyer_name }} · {{ order.phone }} · {{ order.address }} · Commission {{ order.commission_cents|money }}</p>
+      <form class="form-row compact-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="set_status"><input type="hidden" name="id" value="{{ order.id }}">
+        <label>Status<select name="status">{% for status in statuses %}<option {% if status == order.status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label><button>Update status</button>
+      </form>
+    </article>
+  {% endfor %}</div>{% else %}<p class="muted">No orders yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<div class="split">
+  <section class="form-card checkout-card">
+    <h2>Delivery details</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Contact phone<input type="tel" name="phone" maxlength="30" required autocomplete="tel"></label>
+      <label>Delivery address<textarea name="address" maxlength="1000" required rows="4" autocomplete="street-address"></textarea></label>
+      <button class="wide">Place COD order · {{ total_cents|money }}</button>
+    </form>
+    <p class="muted">Payment is collected on delivery. Online payments are not enabled yet.</p>
+  </section>
+  <aside class="panel summary"><h2>Items</h2>
+    {% for product, qty in products %}<p>{{ product.name }} × {{ qty }} <strong>{{ (product.price_cents * qty)|money }}</strong></p>{% endfor %}
+    <hr><p>Total <strong>{{ total_cents|money }}</strong></p>
+  </aside>
+</div>
+{% endblock %}

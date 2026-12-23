@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="form-card">
+  <h1>Welcome back</h1>
+  <p class="muted">Sign in to shop or manage your Monuali account.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="wide">Sign in</button>
+  </form>
+  <p>New to Monuali? <a href="{{ url_for('register') }}">Create an account</a>.</p>
+</section>
+{% endblock %}

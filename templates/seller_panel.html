@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Seller dashboard{% endblock %}
+{% block content %}
+<h1>Seller dashboard</h1>
+<p class="muted">Products become visible after admin approval. Orders use Cash on Delivery.</p>
+<div class="dashboard-grid">
+  <section class="form-card">
+    <h2>Add a product</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add_product">
+      <label>Product name<input name="name" maxlength="120" required></label>
+      <label>Category<input name="category" maxlength="80" placeholder="For example: Clothing" required></label>
+      <label>Description<textarea name="description" maxlength="2000" rows="3"></textarea></label>
+      <div class="form-row"><label>Price (₹)<input type="number" name="price" min="0.01" step="0.01" required></label><label>Stock<input type="number" name="stock" min="0" step="1" required></label></div>
+      <label>Product image URL (optional, HTTPS)<input type="url" name="image_url" placeholder="https://..."></label>
+      <button class="wide">Submit for approval</button>
+    </form>
+  </section>
+  <section>
+    <h2>Your products</h2>
+    {% if products %}<div class="stack">{% for product in products %}
+      <article class="panel"><div class="section-heading"><h3>{{ product.name }}</h3><span class="status">{{ "Approved" if product.approved else "Pending approval" }}</span></div><p>{{ product.category }} · {{ product.price_cents|money }} · {{ product.stock }} in stock</p></article>
+    {% endfor %}</div>{% else %}<p class="muted">You haven't listed any products yet.</p>{% endif %}
+  </section>
+</div>
+<section class="orders-section">
+  <h2>Orders containing your products</h2>
+  {% if seller_orders %}<div class="stack">{% for entry in seller_orders %}
+    <article class="panel"><div class="section-heading"><h3>Order #{{ entry.order.id }} · {{ entry.order.status }}</h3><span>{{ entry.order.created_at }}</span></div>
+      {% for item in entry.items %}<p>{{ item.product }} × {{ item.qty }} · {{ (item.price_cents * item.qty)|money }}</p>{% endfor %}
+      <p class="muted">Customer: {{ entry.order.buyer_name }} · {{ entry.order.phone }} · {{ entry.order.address }}</p>
+    </article>
+  {% endfor %}</div>{% else %}<p class="muted">No orders yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">One marketplace, many sellers</p>
+  <h1>Find something you’ll love.</h1>
+  <p>Discover products from approved Monuali shops and companies.</p>
+  {% if not g.user %}<a class="button" href="{{ url_for('register') }}">Create an account</a>{% endif %}
+</section>
+<div class="catalog">
+  <aside class="categories">
+    <h2>Categories</h2>
+    <a class="{% if not selected_category %}active{% endif %}" href="{{ url_for('home', q=q) }}">All products</a>
+    {% for category in categories %}
+      <a class="{% if selected_category == category %}active{% endif %}" href="{{ url_for('home', category=category, q=q) }}">{{ category }}</a>
+    {% endfor %}
+  </aside>
+  <section class="listing">
+    <div class="section-heading"><h2>{% if selected_category %}{{ selected_category }}{% else %}Products{% endif %}</h2><span>{{ products|length }} found</span></div>
+    {% if products %}
+      <div class="grid">
+        {% for product in products %}
+        <article class="card">
+          {% if product.image_url %}<img class="product-image" src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">{% else %}<div class="product-image placeholder">Monuali</div>{% endif %}
+          <div class="card-body">
+            <span class="tag">{{ product.category }}</span>
+            <h3>{{ product.name }}</h3>
+            <p class="muted">{{ product.description or "Sold by " ~ product.seller_name }}</p>
+            <div class="product-bottom"><strong>{{ product.price_cents|money }}</strong><span>{{ product.stock }} in stock</span></div>
+            <form action="{{ url_for('add_to_cart') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ product.id }}">
+              <button class="wide">Add to cart</button>
+            </form>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}<div class="empty"><h3>No products found</h3><p>Try another search or check back later.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

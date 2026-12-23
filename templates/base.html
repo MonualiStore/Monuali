@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Monuali{% endblock %} · Monuali</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">Monuali</a>
+    <form class="search" action="{{ url_for('home') }}" method="get">
+      <input name="q" value="{{ request.args.get('q', '') }}" placeholder="Search products">
+      <button>Search</button>
+    </form>
+    <nav>
+      <a href="{{ url_for('home') }}">Shop</a>
+      <a href="{{ url_for('cart') }}">Cart</a>
+      {% if g.user is defined and g.user %}
+        {% if g.user.role == 'customer' %}<a href="{{ url_for('my_orders') }}">My orders</a>{% endif %}
+        {% if g.user.role in ('seller', 'admin') %}<a href="{{ url_for('panel') }}">Dashboard</a>{% endif %}
+        <form class="inline" action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a href="{{ url_for('register') }}">Join</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Monuali · A marketplace for local shops and customers</footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% if orders %}
+  <div class="stack">
+    {% for order in orders %}
+    <article class="panel">
+      <div class="section-heading"><h2>Order #{{ order.id }}</h2><span class="status">{{ order.status }}</span></div>
+      <p class="muted">{{ order.created_at }} · Cash on delivery</p>
+      {% for item in order.items|fromjson %}<p>{{ item.product }} × {{ item.qty }} · {{ (item.price_cents * item.qty)|money }}</p>{% endfor %}
+      <p>Total <strong>{{ order.total_cents|money }}</strong></p>
+      <p class="muted">Delivering to {{ order.address }} · {{ order.phone }}</p>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}<div class="empty"><h2>No orders yet</h2><a class="button" href="{{ url_for('home') }}">Start shopping</a></div>{% endif %}
+{% endblock %}

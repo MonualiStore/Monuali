@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if cart_items %}
+  <div class="split">
+    <section class="panel">
+      {% for row in cart_items %}
+      <div class="cart-row">
+        <div><h3>{{ row.product.name }}</h3><p class="muted">{{ row.qty }} × {{ row.product.price_cents|money }}</p></div>
+        <strong>{{ (row.qty * row.product.price_cents)|money }}</strong>
+      </div>
+      {% endfor %}
+    </section>
+    <aside class="panel summary"><h2>Order summary</h2><p>Total <strong>{{ total_cents|money }}</strong></p><p class="muted">Cash on delivery</p><a class="button wide" href="{{ url_for('checkout') }}">Continue to checkout</a>
+      <form method="post" action="{{ url_for('clear_cart') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary wide">Clear cart</button></form>
+    </aside>
+  </div>
+{% else %}<div class="empty"><h2>Your cart is empty</h2><a class="button" href="{{ url_for('home') }}">Browse products</a></div>{% endif %}
+{% endblock %}
